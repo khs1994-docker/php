@@ -1,5 +1,5 @@
 # syntax=ghcr.io/khs1994-docker/docker.io/docker/dockerfile-upstream:master-labs
-ARG PHP_VERSION=8.6.0RC7
+ARG PHP_VERSION=8.6.0
 
 ARG REGISTRY_PREFIX=ghcr.io/khs1994-docker/docker.io
 
@@ -14,7 +14,7 @@ LABEL maintainer="khs1994-docker/lnmp <khs1994@khs1994.com>"
 ENV TZ=Asia/Shanghai \
     APP_ENV=development
 
-ARG PHP_VERSION=8.6.0RC7
+ARG PHP_VERSION=8.6.0
 
 ARG ALPINE_URL=dl-cdn.alpinelinux.org
 
@@ -385,7 +385,10 @@ RUN --mount=type=bind,from=upstream,source=/usr/local/bin,target=/opt/bin,rw \
     --mount=type=cache,target=/usr/local/lib/php/test \
     --mount=type=cache,target=/usr/local/lib/php/doc \
     --mount=type=bind,from=ghcr.io/php/pie:nightly-bin,source=/,target=/opt/bin2,rw \
+    --mount=type=secret,id=GITHUB_TOKEN,env=GITHUB_TOKEN \
+    --mount=type=cache,target=/root/.composer \
       set -x \
+      && echo '{"github-oauth":{"github.com": "'"${GITHUB_TOKEN:-}"'"}}' > /root/.composer/auth.json \
       && export PATH=$PATH:/opt/bin:/opt/bin2 \
       && curl -fsSL -o /tmp/igbinary.tar.gz https://github.com/igbinary/igbinary/archive/master.tar.gz \
       && mkdir -p /usr/src/php/ext/igbinary \
